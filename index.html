@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Un sobre para ti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- VISTA 1: El sobre (lo primero que se ve) -->
+  <section id="vista-sobre" class="vista-sobre">
+    <div id="sobre" class="sobre">
+      <div class="carta">
+        <p id="carta-mensaje"></p>
+        <p id="carta-de" class="firma"></p>
+      </div>
+      <div class="frente"></div>
+      <div class="solapa"></div>
+      <button type="button" id="sello" class="sello" aria-label="Abrir sobre">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <defs>
+            <radialGradient id="cera" cx="38%" cy="32%" r="72%">
+              <stop offset="0" stop-color="#d4464f"/>
+              <stop offset="0.55" stop-color="#9c1b26"/>
+              <stop offset="1" stop-color="#5a0b12"/>
+            </radialGradient>
+            <!-- Hace la orilla irregular, como cera derretida -->
+            <filter id="borde-cera" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="4"/>
+              <feDisplacementMap in="SourceGraphic" scale="8"/>
+            </filter>
+          </defs>
+          <circle cx="40" cy="40" r="33" fill="url(#cera)" filter="url(#borde-cera)"/>
+          <!-- Anillo marcado en la cera -->
+          <circle cx="40.8" cy="40.8" r="22" fill="none" stroke="#e0757b" stroke-width="1" opacity="0.45"/>
+          <circle cx="40" cy="40" r="22" fill="none" stroke="#5a0b12" stroke-width="1.6" opacity="0.7"/>
+          <!-- Corazón en relieve -->
+          <g transform="translate(28.8 29.9) scale(0.7)">
+            <path d="M16 28S1.5 19.4 1.5 9.4C1.5 4.9 5 1.5 9.2 1.5c2.9 0 5.4 1.6 6.8 3.9 1.4-2.3 3.9-3.9 6.8-3.9 4.2 0 7.7 3.4 7.7 7.9C30.5 19.4 16 28 16 28z"
+                  fill="#e0757b" opacity="0.5" transform="translate(1.2 1.2)"/>
+            <path d="M16 28S1.5 19.4 1.5 9.4C1.5 4.9 5 1.5 9.2 1.5c2.9 0 5.4 1.6 6.8 3.9 1.4-2.3 3.9-3.9 6.8-3.9 4.2 0 7.7 3.4 7.7 7.9C30.5 19.4 16 28 16 28z"
+                  fill="#6e1018"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Instrucción debajo del sobre -->
+    <p class="instruccion">Toca el sello para abrir tu carta</p>
+
+    <!-- La hoja grande que aparece al frente cuando se abre el sobre -->
+    <div id="lectura" class="lectura">
+      <article id="hoja" class="hoja">
+        <!-- 1. La carta -->
+        <header class="encabezado-hoja">
+          <p id="hoja-para" class="saludo"></p>
+        </header>
+        <p id="hoja-mensaje" class="hoja-mensaje"></p>
+        <p id="hoja-de" class="firma"></p>
+
+        <!-- 2. Fotos y videos -->
+        <section id="hoja-recuerdos" class="seccion-hoja oculto">
+          <span class="etiqueta-seccion">Recuerdos</span>
+          <div id="hoja-galeria" class="hoja-galeria"></div>
+        </section>
+
+        <!-- 3. Para escuchar: nota de voz y canción, con el mismo estilo -->
+        <section id="hoja-escuchar" class="seccion-hoja oculto">
+          <span class="etiqueta-seccion">Para escuchar</span>
+          <div class="lista-audios">
+            <div id="hoja-nota" class="oculto">
+              <audio id="hoja-audio" preload="metadata"></audio>
+              <div id="reproductor-nota" class="reproductor-nota"></div>
+            </div>
+            <div id="hoja-cancion" class="hoja-cancion oculto"></div>
+          </div>
+        </section>
+      </article>
+      <button type="button" id="btn-crear-otro" class="oculto">Escribir uno propio</button>
+    </div>
+  </section>
+
+  <!-- VISTA 2: Crear un mensaje (empieza escondida) -->
+  <section id="vista-crear" class="vista-crear oculto">
+    <h1>Escribe un mensaje 💌</h1>
+
+    <form id="form-mensaje">
+      <label>
+        Para:
+        <input type="text" id="para" maxlength="40" required>
+      </label>
+
+      <label>
+        Mensaje:
+        <textarea id="mensaje" maxlength="500" rows="5" required></textarea>
+      </label>
+
+      <label>
+        De:
+        <input type="text" id="de" maxlength="40">
+      </label>
+
+      <!-- Extras: fotos, videos, audio y canción -->
+      <fieldset class="extras">
+        <legend>Agrega algo especial <span>(opcional)</span></legend>
+
+        <!-- Fotos y videos (en el celular abre la galería) -->
+        <div class="extra">
+          <input type="file" id="foto" accept="image/*,video/*" multiple class="archivo-oculto">
+          <div id="vista-foto" class="galeria-previa oculto"></div>
+          <label for="foto" id="zona-foto" class="zona-archivo">＋ Agregar fotos o videos</label>
+        </div>
+
+        <!-- Audio -->
+        <div class="extra">
+          <div id="opciones-audio" class="opciones-audio">
+            <input type="file" id="audio" accept="audio/*" class="archivo-oculto">
+            <label for="audio" class="zona-archivo">＋ Subir un audio</label>
+            <button type="button" id="btn-grabar" class="zona-archivo">● Grabar nota de voz</button>
+          </div>
+          <div id="vista-audio" class="vista-previa oculto">
+            <audio id="preview-audio" controls></audio>
+            <button type="button" id="quitar-audio" class="quitar">Quitar</button>
+          </div>
+        </div>
+
+        <!-- Canción -->
+        <div class="extra">
+          <div id="buscador" class="buscador">
+            <input type="search" id="buscar-cancion" placeholder="Busca una canción o pega un link de Spotify" autocomplete="off">
+            <button type="button" id="btn-buscar">Buscar</button>
+          </div>
+          <ul id="resultados-cancion" class="resultados oculto"></ul>
+          <div id="cancion-elegida" class="vista-previa cancion-elegida oculto">
+            <img id="cancion-miniatura" alt="">
+            <span id="cancion-titulo"></span>
+            <button type="button" id="btn-escuchar-previa" class="btn-previa" aria-label="Escuchar un fragmento">▶</button>
+            <button type="button" id="quitar-cancion" class="quitar">Quitar</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <p id="error-envio" class="error oculto" role="alert"></p>
+      <button type="submit" id="btn-generar">Generar sobre</button>
+    </form>
+
+    <div id="resultado" class="oculto">
+      <p>¡Tu sobre está listo! 💌</p>
+      <div class="botones-envio">
+        <button type="button" id="btn-copiar">Copiar link</button>
+        <button type="button" id="btn-compartir" class="boton-borde" aria-expanded="false" aria-controls="menu-compartir">Compartir</button>
+      </div>
+
+      <!-- Menú con las opciones para compartir -->
+      <div id="menu-compartir" class="menu-compartir oculto">
+        <a id="compartir-whatsapp" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a id="compartir-mensajes">📱 Mensajes</a>
+        <a id="compartir-correo">✉️ Correo</a>
+        <button type="button" id="compartir-mas" class="oculto">Más opciones…</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

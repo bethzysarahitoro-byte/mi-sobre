@@ -1,0 +1,1443 @@
+/* =========================================================
+   Paleta y tipografías
+   ========================================================= */
+:root {
+  --papel:        #f3e7d3;   /* fondo de la página */
+  --papel-claro:  #fffaf1;   /* hojas y tarjetas */
+  --cafe-oscuro:  #3e2a1e;   /* texto principal */
+  --cafe:         #7a4e2d;   /* botones */
+  --cafe-medio:   #a8805c;   /* detalles */
+  --cafe-suave:   #d9bd9c;   /* bordes */
+  --vino:         #9b2f3f;   /* sello de cera */
+
+  --letra-titulo: "Cormorant Garamond", Georgia, serif;
+  --letra-texto:  "Cormorant Garamond", Georgia, serif;
+  --letra-detalle:"Jost", "Helvetica Neue", Arial, sans-serif;
+  --letra-firma:  "Parisienne", cursive;
+
+  /* Ritmo de espacios de la carta: todo se separa con estas medidas */
+  --espacio-chico: 12px;
+  --espacio-medio: 20px;
+  --espacio-grande: 36px;
+}
+
+/* =========================================================
+   Estilo general
+   ========================================================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--letra-texto);
+  font-size: 18px;
+  color: var(--cafe-oscuro);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  overflow-x: hidden;
+  /* papel con luz suave y una textura muy ligera */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.7), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(168, 128, 92, 0.22), transparent 50%),
+    var(--papel);
+}
+
+section {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* =========================================================
+   Vista para escribir (tarjeta de papelería)
+   ========================================================= */
+.vista-crear {
+  position: relative;
+  padding: 40px 34px 34px;
+  background: var(--papel-claro);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 10px var(--papel-claro),
+    inset 0 0 0 11px var(--cafe-suave),          /* marco fino interior */
+    0 25px 50px -20px rgba(62, 42, 30, 0.35);
+  animation: aparecer 0.7s ease;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-family: var(--letra-titulo);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+/* Adorno debajo del título */
+h1::after {
+  content: "— ✦ —";
+  display: block;
+  margin: 10px 0 22px;
+  font-style: normal;
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  color: var(--cafe-medio);
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin-bottom: 20px;
+  font-family: var(--letra-detalle);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cafe-medio);
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 2px;
+  border: none;
+  border-bottom: 1px solid var(--cafe-suave);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--letra-texto);
+  font-size: 21px;
+  color: var(--cafe-oscuro);
+  transition: border-color 0.3s;
+}
+
+textarea {
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--cafe-suave);
+  border-radius: 4px;
+  line-height: 1.5;
+  background: rgba(243, 231, 211, 0.35);
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--cafe);
+}
+
+::placeholder {
+  color: #c4ab8f;
+  font-style: italic;
+}
+
+/* =========================================================
+   Botones
+   ========================================================= */
+button {
+  background: linear-gradient(180deg, #8a5a36, var(--cafe));
+  color: #fdf6ec;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 30px;
+  font-family: var(--letra-detalle);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 10px;
+  box-shadow: 0 8px 18px -8px rgba(62, 42, 30, 0.6);
+  transition: transform 0.25s, box-shadow 0.25s, background 0.25s, color 0.25s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px -8px rgba(62, 42, 30, 0.65);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.boton-borde {
+  background: transparent;
+  color: var(--cafe);
+  box-shadow: inset 0 0 0 1.5px var(--cafe);
+}
+
+.boton-borde:hover,
+.boton-borde[aria-expanded="true"] {
+  background: var(--cafe);
+  color: #fdf6ec;
+  box-shadow: inset 0 0 0 1.5px var(--cafe), 0 10px 20px -8px rgba(62, 42, 30, 0.5);
+}
+
+/* =========================================================
+   Resultado y opciones para compartir
+   ========================================================= */
+#resultado {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--cafe-suave);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: aparecer 0.5s ease;
+}
+
+#resultado > p {
+  margin: 0 0 8px;
+  font-style: italic;
+  font-size: 24px;
+}
+
+.botones-envio {
+  display: flex;
+  flex-wrap: wrap;              /* en celular se acomodan uno debajo del otro */
+  justify-content: center;
+  gap: 10px;
+}
+
+.botones-envio button {
+  margin-top: 0;
+}
+
+.menu-compartir {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* las 3 opciones en una fila */
+  gap: 6px;
+  width: min(380px, 100%);
+  margin-top: 14px;
+  padding: 8px;
+  background: #fffdf8;
+  border: 1px solid var(--cafe-suave);
+  border-radius: 14px;
+  box-shadow: 0 14px 30px -12px rgba(62, 42, 30, 0.35);
+  animation: aparecer 0.3s ease;
+}
+
+.menu-compartir a,
+.menu-compartir button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 6px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cafe-oscuro);
+  font-family: var(--letra-detalle);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.menu-compartir a:hover,
+.menu-compartir button:hover {
+  background: #f3e7d3;
+  transform: none;
+  box-shadow: none;
+}
+
+#compartir-mas {
+  grid-column: 1 / -1;          /* ocupa toda la fila */
+  color: var(--cafe);
+}
+
+/* =========================================================
+   El sobre
+   ========================================================= */
+.sobre {
+  position: relative;
+  width: min(380px, 88vw);
+  aspect-ratio: 3 / 2;
+  margin: 150px auto 30px;      /* espacio arriba para cuando salga la carta */
+  /* interior: forro rojo a rayas (se ve al abrir) */
+  background: repeating-linear-gradient(45deg,
+    #8e2a2a 0 6px, #a83a35 6px 12px);
+  border-radius: 6px;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.3) inset,
+    0 30px 45px -20px rgba(62, 42, 30, 0.55),
+    0 8px 14px -6px rgba(62, 42, 30, 0.25);
+  perspective: 900px;
+  /* llega desde arriba y luego flota suavecito */
+  animation: llegar 0.9s ease-out, flotar 3.5s ease-in-out 0.9s infinite;
+  transition: transform 0.8s ease, filter 0.8s ease, opacity 0.8s ease;
+}
+
+.carta {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  right: 5%;
+  height: 90%;
+  background: var(--papel-claro);
+  border-radius: 3px;
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  overflow: hidden;
+  z-index: 1;
+  box-shadow: 0 -2px 8px rgba(62, 42, 30, 0.15);
+  transition: transform 0.8s ease 0.5s, opacity 0.5s ease;
+}
+
+.carta p {
+  margin: 0 0 10px;
+  white-space: pre-line;        /* respeta los saltos de línea del mensaje */
+}
+
+.firma {
+  text-align: right;
+  font-family: var(--letra-firma);
+  font-size: 1.4em;
+}
+
+.frente {
+  position: absolute;
+  inset: 0;
+  /* papel kraft: café con fibras y orillas un poco más oscuras */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 85%, rgba(255, 235, 200, 0.25), transparent 50%),
+    linear-gradient(165deg, #c99a68 0%, #b07f4e 100%);
+  border-radius: 6px;
+  box-shadow: inset 0 0 22px rgba(80, 45, 20, 0.35);
+  clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+  z-index: 2;
+}
+
+/* Estampilla roja con corazón */
+.frente::after {
+  content: "♥";
+  position: absolute;
+  right: 7%;
+  bottom: 12%;
+  width: 40px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #f6e6d2;
+  background: linear-gradient(160deg, #b23a3a, #8a2525);
+  border: 3px solid #f3e4cc;
+  outline: 2px dotted #f3e4cc;
+  outline-offset: -1px;
+  transform: rotate(6deg);
+  box-shadow: 0 2px 4px rgba(60, 30, 10, 0.3);
+}
+
+.solapa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  /* la capa de atrás, más oscura, marca el doblez */
+  background: #7d5530;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  z-index: 3;
+  transition: transform 0.6s ease, z-index 0s 0.6s;
+}
+
+/* El kraft de la solapa */
+.solapa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 10%, rgba(255, 235, 200, 0.3), transparent 60%),
+    linear-gradient(180deg, #b8885a, #cfa273);
+  clip-path: polygon(0.8% 0, 99.2% 0, 50% 97.5%);
+}
+
+/* Hilo de yute amarrado alrededor del sobre */
+.sobre::before,
+.sobre::after {
+  content: "";
+  position: absolute;
+  z-index: 4;                   /* encima de la solapa, debajo del sello */
+  background: repeating-linear-gradient(-60deg,
+    #e2c58e 0 3px, #a8844c 3px 5px);
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.4);
+  transition: opacity 0.4s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+
+.sobre::before {               /* hilo vertical */
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+}
+
+.sobre::after {                /* hilo horizontal */
+  left: -3px;
+  right: -3px;
+  top: 55%;
+  height: 4px;
+  margin-top: -2px;
+  background: repeating-linear-gradient(30deg,
+    #e2c58e 0 3px, #a8844c 3px 5px);
+}
+
+/* Al abrir, el hilo se desata */
+.sobre.abierto::before {
+  opacity: 0;
+  transform: translateY(20px) rotate(8deg);
+}
+
+.sobre.abierto::after {
+  opacity: 0;
+  transform: translateX(30px) rotate(-6deg);
+}
+
+/* =========================================================
+   Botón para abrir: sello de cera rojo
+   ========================================================= */
+.sello {
+  position: absolute;
+  top: 55%;                     /* justo en la punta de la solapa */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 5px rgba(60, 20, 10, 0.5));
+  animation: latido 1.8s ease-in-out infinite;
+  transition: opacity 0.3s, transform 0.3s, filter 0.3s;
+}
+
+.sello svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Ondas rojas que invitan a picarle */
+.sello::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(156, 27, 38, 0.55);
+  animation: onda 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.sello:hover {
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 5px rgba(60, 20, 10, 0.5)) drop-shadow(0 0 12px rgba(255, 170, 110, 0.7));
+}
+
+/* =========================================================
+   Instrucción para abrir
+   ========================================================= */
+.instruccion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0 0;
+  font-family: var(--letra-detalle);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cafe-medio);
+  /* aparece después de que llega el sobre y luego "respira" suavecito */
+  animation:
+    aparecer 0.8s ease 1s both,
+    respirar 2.8s ease-in-out 1.8s infinite;
+  transition: opacity 0.4s;
+}
+
+/* Líneas finas a los lados del texto */
+.instruccion::before,
+.instruccion::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Al abrir el sobre, la instrucción desaparece */
+.vista-sobre:has(.sobre.abierto) .instruccion {
+  opacity: 0;
+  animation: none;
+}
+
+/* =========================================================
+   Sobre abierto
+   ========================================================= */
+.sobre.abierto {
+  animation: none;
+}
+
+.sobre.abierto .sello {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+}
+
+.sobre.abierto .solapa {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+
+.sobre.abierto .carta {
+  transform: translateY(-60%);
+}
+
+/* Modo lectura: el sobre se va al fondo */
+.vista-sobre.leyendo .sobre {
+  transform: scale(0.8) translateY(40px);
+  filter: blur(3px);
+  opacity: 0.45;
+}
+
+.vista-sobre.leyendo .carta {
+  opacity: 0;
+}
+
+/* =========================================================
+   La hoja grande del mensaje
+   ========================================================= */
+.lectura {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  /* Escondida pero cargada: así la canción puede empezar a sonar desde antes */
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lectura.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hoja {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: auto;            /* centrada si cabe; si es larga, se hace scroll */
+  width: min(460px, 100%);
+  padding: 44px 40px 36px;
+  background: linear-gradient(180deg, #fffdf7, #fbf3e4);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 12px rgba(255, 253, 247, 0.9),
+    inset 0 0 0 13px var(--cafe-suave),          /* marco fino */
+    0 30px 60px -20px rgba(62, 42, 30, 0.5);
+  font-size: 21px;
+  line-height: 1.6;
+  text-align: left;
+  opacity: 0;
+}
+
+/* La hoja crece solo cuando aparece */
+.lectura.visible .hoja {
+  animation: crecer 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* Adorno arriba de la hoja */
+.hoja::before {
+  content: "❦";
+  display: block;
+  text-align: center;
+  margin: -10px 0 var(--espacio-chico);
+  font-size: 24px;
+  color: var(--cafe-medio);
+}
+
+.encabezado-hoja {
+  margin-bottom: var(--espacio-medio);
+  padding-bottom: var(--espacio-chico);
+  border-bottom: 1px solid rgba(217, 189, 156, 0.6);
+}
+
+.encabezado-hoja .saludo {
+  margin: 0;
+}
+
+.hoja p {
+  margin: 0 0 18px;
+  white-space: pre-line;
+}
+
+.saludo {
+  font-family: var(--letra-titulo);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--vino);
+}
+
+.hoja-mensaje {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.hoja .hoja-mensaje {
+  margin: 0;
+}
+
+.hoja .firma {
+  margin: var(--espacio-medio) 0 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+/* Cada extra (canción, recuerdos, nota de voz) es una sección separada */
+.seccion-hoja {
+  margin-top: var(--espacio-grande);
+  text-align: left;
+}
+
+.hoja .seccion-hoja:last-child {
+  margin-bottom: 0;
+}
+
+/* Título de sección con líneas finas a los lados: —— RECUERDOS —— */
+.etiqueta-seccion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--espacio-medio);
+  font-family: var(--letra-detalle);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--cafe-medio);
+}
+
+.etiqueta-seccion::before,
+.etiqueta-seccion::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cafe-suave);
+}
+
+/* Si trae canción, fotos o nota de voz, la hoja es un poco más ancha */
+.hoja.con-extras {
+  width: min(540px, 100%);
+}
+
+#btn-crear-otro {
+  flex-shrink: 0;
+  margin-bottom: auto;
+  margin-top: 26px;
+  animation: aparecer 0.6s ease;
+}
+
+/* =========================================================
+   Extras del formulario: foto, audio y canción
+   ========================================================= */
+.extras {
+  margin: 4px 0 22px;
+  padding: 16px 0 0;
+  border: none;
+  border-top: 1px dashed var(--cafe-suave);
+  text-align: left;
+}
+
+.extras legend {
+  padding: 0 10px 0 0;
+  font-family: var(--letra-titulo);
+  font-style: italic;
+  font-size: 21px;
+  color: var(--cafe-oscuro);
+}
+
+.extras legend span {
+  font-size: 15px;
+  color: var(--cafe-medio);
+}
+
+.extra {
+  margin-top: 12px;
+}
+
+/* El input de archivo real se esconde; usamos un label bonito en su lugar */
+.archivo-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Pista para arrastrar desde la app Fotos (solo en computadora) */
+#zona-foto {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pista-arrastre {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--cafe-medio);
+}
+
+/* Cuando arrastras fotos encima, la zona se ilumina */
+.extra.arrastrando #zona-foto,
+.extra.arrastrando .galeria-previa {
+  border-color: var(--vino);
+  background: rgba(155, 47, 63, 0.08);
+}
+
+.miniatura.sin-vista::after {
+  content: "📷 " attr(data-nombre);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  font-family: var(--letra-detalle);
+  font-size: 10px;
+  text-align: center;
+  word-break: break-all;
+  color: var(--cafe);
+}
+
+/* Miniaturas de fotos y videos en el formulario */
+.galeria-previa {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+  animation: aparecer 0.3s ease;
+}
+
+.miniatura {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--cafe-suave);
+}
+
+.miniatura img,
+.miniatura video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.marca-video {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(30, 20, 14, 0.65);
+  color: #fff;
+  font-size: 10px;
+}
+
+.quitar-miniatura {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(30, 20, 14, 0.65);
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.quitar-miniatura:hover {
+  background: var(--vino);
+  transform: none;
+}
+
+.opciones-audio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+label.zona-archivo,
+button.zona-archivo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+  margin: 0;
+  padding: 14px 12px;
+  border: 1.5px dashed var(--cafe-suave);
+  border-radius: 10px;
+  background: rgba(243, 231, 211, 0.35);
+  box-shadow: none;
+  color: var(--cafe);
+  font-family: var(--letra-detalle);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+label.zona-archivo:hover,
+button.zona-archivo:hover {
+  border-color: var(--cafe);
+  background: rgba(243, 231, 211, 0.75);
+  box-shadow: none;
+  transform: none;
+}
+
+button.zona-archivo.grabando {
+  border-style: solid;
+  border-color: #9c1b26;
+  color: #9c1b26;
+  animation: respirar 1.2s ease-in-out infinite;
+}
+
+.vista-previa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--cafe-suave);
+  border-radius: 10px;
+  background: #fffdf8;
+  animation: aparecer 0.3s ease;
+}
+
+.vista-previa img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.vista-previa audio {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+
+.quitar {
+  margin: 0 0 0 auto;
+  padding: 8px 12px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cafe-medio);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  flex-shrink: 0;
+}
+
+.quitar:hover {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--vino);
+}
+
+.cancion-elegida img {
+  width: 56px;
+  height: 42px;
+}
+
+#cancion-titulo {
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Buscador de canciones */
+.buscador {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.buscador input {
+  flex: 1;
+  margin-top: 0;
+  font-size: 19px;
+}
+
+.buscador button {
+  margin: 0;
+  padding: 11px 18px;
+}
+
+.resultados {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  border: 1px solid var(--cafe-suave);
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 12px 26px -14px rgba(62, 42, 30, 0.4);
+  animation: aparecer 0.3s ease;
+}
+
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cafe-oscuro);
+  font-family: var(--letra-texto);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+}
+
+.resultado:hover {
+  background: #f3e7d3;
+  box-shadow: none;
+  transform: none;
+}
+
+.resultado.no-disponible {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.resultado.no-disponible small {
+  color: var(--vino);
+}
+
+.resultado img {
+  width: 56px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.resultado span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.resultado strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultado small {
+  font-family: var(--letra-detalle);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--cafe-medio);
+}
+
+.resultados-aviso {
+  padding: 10px;
+  font-style: italic;
+  font-size: 16px;
+  text-align: center;
+  color: var(--cafe-medio);
+}
+
+/* Mensaje de error */
+.error {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(156, 27, 38, 0.08);
+  color: #8a1f2b;
+  font-family: var(--letra-detalle);
+  font-size: 13px;
+  text-align: left;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+/* =========================================================
+   Foto, audio y canción dentro de la hoja
+   ========================================================= */
+/* Fotos y videos dentro de la hoja, como instantáneas pegadas */
+.hoja-galeria {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-medio);
+  padding: 4px 6px;              /* espacio para que las inclinadas no se salgan */
+}
+
+.instantanea {
+  margin: 0;
+  padding: 7px 7px 20px;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 8px 18px -8px rgba(62, 42, 30, 0.45);
+  transform: rotate(-0.8deg);
+  transition: transform 0.3s ease;
+}
+
+.instantanea:nth-child(even) {
+  transform: rotate(0.8deg);
+}
+
+.instantanea:hover {
+  transform: rotate(0) scale(1.02);
+}
+
+.instantanea img,
+.instantanea video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #1c120c;
+}
+
+/* Una sola: grande y con su forma original */
+.hoja-galeria.una-sola {
+  grid-template-columns: 1fr;
+  padding: 4px 10%;
+}
+
+.hoja-galeria.una-sola img,
+.hoja-galeria.una-sola video {
+  aspect-ratio: auto;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+/* Número impar: la primera ocupa todo el ancho */
+.hoja-galeria.impar .instantanea:first-child {
+  grid-column: 1 / -1;
+  transform: rotate(-0.4deg);
+}
+
+.hoja-galeria.impar .instantanea:first-child img,
+.hoja-galeria.impar .instantanea:first-child video {
+  aspect-ratio: 16 / 10;
+}
+
+/* Nota de voz y canción, una debajo de la otra con el mismo estilo */
+.lista-audios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+}
+
+/* Reproductor de la nota de voz */
+#hoja-audio {
+  display: none;
+}
+
+.reproductor-nota {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 10px 14px 10px 12px;
+  background: linear-gradient(160deg, #f4e6cf, #ead4b3);
+  border: 1px solid var(--cafe-suave);
+  border-radius: 999px;
+  box-shadow: 0 10px 22px -14px rgba(62, 42, 30, 0.55);
+}
+
+.btn-nota {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c4495a, var(--vino) 60%, #6e1f2b);
+  color: #fdf0ea;
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 52px;
+  box-shadow: 0 6px 12px -4px rgba(110, 31, 43, 0.55);
+}
+
+.btn-nota:hover {
+  background: radial-gradient(circle at 35% 30%, #d0566a, #a8364a 60%, #6e1f2b);
+}
+
+/* Ondas que salen del botón mientras suena */
+.reproduciendo .btn-nota::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(155, 47, 63, 0.45);
+  animation: onda 1.6s ease-out infinite;
+}
+
+.centro-nota {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.onda {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.onda span {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: rgba(122, 78, 45, 0.3);
+  transition: background 0.2s;
+}
+
+.onda span.reproducida {
+  background: var(--vino);
+}
+
+/* Mientras suena, las barritas "respiran" */
+.reproduciendo .onda span {
+  animation: latir-barra 1.2s ease-in-out infinite alternate;
+}
+
+.reproduciendo .onda span:nth-child(3n)   { animation-delay: 0.2s; }
+.reproduciendo .onda span:nth-child(3n+1) { animation-delay: 0.4s; }
+
+@keyframes latir-barra {
+  from { transform: scaleY(0.75); }
+  to   { transform: scaleY(1); }
+}
+
+.tiempo-nota {
+  flex-shrink: 0;
+  width: 38px;                   /* mismo ancho que el botón de la canción */
+  text-align: center;
+  font-family: var(--letra-detalle);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cafe-medio);
+}
+
+/* Widget de la canción: pequeño, en forma de píldora y centrado */
+.hoja-cancion {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-cancion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 10px 14px 10px 12px;
+  background: linear-gradient(160deg, #f4e6cf, #ead4b3);
+  border: 1px solid var(--cafe-suave);
+  border-radius: 999px;
+  box-shadow: 0 10px 20px -14px rgba(62, 42, 30, 0.55);
+}
+
+/* El vinilo */
+.vinilo {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  /* surcos del disco */
+  background:
+    repeating-radial-gradient(circle, #1b1511 0 1.5px, #2b221c 1.5px 3px);
+  box-shadow:
+    0 4px 10px -3px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px #120d0a;
+  animation: girar 3.2s linear infinite;
+  animation-play-state: paused;   /* solo gira cuando suena */
+}
+
+/* Brillo que cruza el disco */
+.vinilo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg,
+    transparent 0 40deg, rgba(255, 255, 255, 0.16) 60deg, transparent 80deg,
+    transparent 210deg, rgba(255, 255, 255, 0.12) 230deg, transparent 250deg);
+}
+
+/* Etiqueta del centro con la portada del disco */
+.etiqueta-vinilo {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--vino);
+  box-shadow: 0 0 0 2px #0e0a08;
+}
+
+/* El hoyito del centro */
+.vinilo::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f4e6cf;
+}
+
+.sonando .vinilo {
+  animation-play-state: running;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.info-cancion {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.etiqueta-cancion {
+  font-family: var(--letra-detalle);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cafe-medio);
+}
+
+.hoja .cancion-nombre {
+  margin: 1px 0 0;
+  font-family: var(--letra-titulo);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--cafe-oscuro);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.hoja .cancion-artista {
+  margin: 0;
+  font-family: var(--letra-detalle);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: var(--cafe-medio);
+}
+
+/* Botón redondo de pausa / play */
+.btn-pausa {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 38px;
+}
+
+/* Botón para escuchar el fragmento en el formulario */
+.btn-previa {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+/* Barritas que bailan mientras suena la canción */
+.ecualizador {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.ecualizador span {
+  width: 4px;
+  height: 25%;
+  border-radius: 2px;
+  background: var(--vino);
+  transition: height 0.3s;
+}
+
+.sonando .ecualizador span {
+  animation: barra 0.9s ease-in-out infinite alternate;
+}
+
+.sonando .ecualizador span:nth-child(2) { animation-delay: 0.2s; }
+.sonando .ecualizador span:nth-child(3) { animation-delay: 0.45s; }
+.sonando .ecualizador span:nth-child(4) { animation-delay: 0.1s; }
+.sonando .ecualizador span:nth-child(5) { animation-delay: 0.35s; }
+
+@keyframes barra {
+  from { height: 20%; }
+  to   { height: 100%; }
+}
+
+/* Si el navegador no deja que la música empiece sola, el botón de play parpadea */
+.tarjeta-cancion.esperando .btn-pausa {
+  animation: latido-boton 1.4s ease-in-out infinite;
+}
+
+.tarjeta-cancion.esperando .etiqueta-cancion {
+  color: var(--vino);
+}
+
+@keyframes latido-boton {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(122, 78, 45, 0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(122, 78, 45, 0); }
+}
+
+/* =========================================================
+   Animaciones
+   ========================================================= */
+@keyframes latido {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+@keyframes respirar {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+@keyframes onda {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to   { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes llegar {
+  0%   { opacity: 0; transform: translateY(-80px) rotate(-6deg); }
+  70%  { opacity: 1; transform: translateY(8px) rotate(1deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-8px) rotate(-0.6deg); }
+}
+
+@keyframes crecer {
+  from { opacity: 0; transform: translateY(80px) scale(0.55); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Para quien tiene activado "reducir movimiento" en su dispositivo */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ajustes para celular */
+@media (max-width: 480px) {
+  .vista-crear { padding: 32px 22px 26px; }
+  h1           { font-size: 32px; }
+  .instruccion { font-size: 11px; letter-spacing: 0.18em; gap: 10px; }
+  .lectura      { padding: 24px 14px; }
+  .hoja        { padding: 34px 22px 28px; font-size: 19px; }
+  .hoja .firma { font-size: 26px; }
+  :root { --espacio-medio: 16px; --espacio-grande: 30px; }
+  .reproductor-nota, .tarjeta-cancion { gap: 10px; }
+  .hoja-galeria { gap: 14px 12px; padding: 4px 2px; }
+  .hoja-galeria.una-sola { padding: 4px 0; }
+  .instruccion::before, .instruccion::after { width: 18px; }
+}
