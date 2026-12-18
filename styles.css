@@ -456,6 +456,12 @@ button:active {
   pointer-events: none;
 }
 
+/* Mientras carga la carta, el sello no se puede tocar */
+.sello:disabled {
+  opacity: 1;
+  cursor: wait;
+}
+
 .sello:hover {
   background: transparent;
   box-shadow: none;

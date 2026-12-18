@@ -41,8 +41,8 @@ let archivoAudio = null;
 let cancion      = null;   // { audio, titulo, artista, portada }
 let sobreListo   = null;   // { texto, enlace }
 
-// La dirección de la página sin el "#..." del final
-const urlBase = location.href.split("#")[0];
+// La dirección de la página sin "?s=..." ni "#..." al final
+const urlBase = location.href.split(/[?#]/)[0];
 
 // =========================================================
 //  2. Mensaje cuando no viene ninguno en el enlace
@@ -83,22 +83,46 @@ const esPortadaValida = (url) =>
 // =========================================================
 //  4. Leer el mensaje que viene en el enlace
 // =========================================================
-function obtenerMensaje() {
-  const codigo = location.hash.slice(1);   // lo que va después del #
+// Si el sobre no se puede abrir, mostramos esto en lugar de romper la página
+const mensajeNoEncontrado = {
+  para: "ti",
+  mensaje: "No pudimos abrir este sobre 😔\nPídele a quien te lo mandó que te comparta el link otra vez.",
+  de: ""
+};
+
+// Los links nuevos son cortos: mi-sobre.vercel.app/?s=CODIGO
+// El código es el nombre del archivo donde guardamos la carta en Cloudinary.
+async function obtenerMensaje() {
+  const codigoCorto = new URLSearchParams(location.search).get("s");
+
+  if (codigoCorto) {
+    if (!/^[a-z0-9]{10,40}$/i.test(codigoCorto)) return mensajeNoEncontrado;
+    try {
+      const respuesta = await fetch(
+        "https://res.cloudinary.com/" + CONFIG.cloudinary.cloudName + "/raw/upload/" + codigoCorto + ".json"
+      );
+      if (!respuesta.ok) throw new Error();
+      return await respuesta.json();
+    } catch (error) {
+      return mensajeNoEncontrado;
+    }
+  }
+
+  // Links viejos (largos): la carta viene escondida después del #
+  const codigo = location.hash.slice(1);
   if (!codigo) return mensajePorDefecto;
 
   try {
     return decodificar(codigo);
   } catch (error) {
-    // Si el enlace está roto o lo modificaron, no se rompe la página
-    return mensajePorDefecto;
+    return mensajeNoEncontrado;
   }
 }
 
 // =========================================================
 //  5. Poner el mensaje en el sobre y en la hoja grande
 // =========================================================
-const datosRecibidos = obtenerMensaje();
+let datosRecibidos = mensajePorDefecto;   // se llena al cargar (ver el final del archivo)
 
 function llenarSobre(datos) {
   const para    = datos.para || "ti";
@@ -254,7 +278,6 @@ const urlDeVideo = (url) =>
 
 const MAX_MEDIOS = 6;
 
-llenarSobre(datosRecibidos);
 
 // ---------- La canción: audio de Apple Music, listo para sonar al abrir ----------
 const musica = new Audio();
@@ -376,7 +399,6 @@ function reproducirCancion() {
   }).catch(avisarQueToquen);   // el navegador no dejó: el vinilo invita a tocar
 }
 
-prepararCancion(datosRecibidos);
 
 // =========================================================
 //  6. Abrir el sobre
@@ -822,6 +844,22 @@ async function subirArchivo(archivo) {
   return datos.secure_url;
 }
 
+// Sube la carta como un archivo pequeño (.json) y regresa su código corto
+async function guardarCarta(datos) {
+  const archivo = new File([JSON.stringify(datos)], "sobre.json", { type: "application/json" });
+  const paquete = new FormData();
+  paquete.append("file", archivo);
+  paquete.append("upload_preset", CONFIG.cloudinary.uploadPreset);
+
+  const respuesta = await fetch(
+    "https://api.cloudinary.com/v1_1/" + CONFIG.cloudinary.cloudName + "/raw/upload",
+    { method: "POST", body: paquete }
+  );
+  if (!respuesta.ok) throw new Error("No se pudo guardar la carta.");
+  const resultado = await respuesta.json();
+  return resultado.public_id.replace(/\.json$/, "");   // ej. "j4f4avkj6ouqlhwoeync"
+}
+
 function mostrarError(texto) {
   errorEnvio.textContent = texto;
   errorEnvio.classList.remove("oculto");
@@ -839,7 +877,7 @@ form.addEventListener("submit", async (evento) => {
   ocultarError();
 
   const hayArchivos = medios.length > 0 || archivoAudio;
-  if (hayArchivos && !nubeConfigurada()) {
+  if (!nubeConfigurada()) {
     mostrarError("Falta poner tus datos de Cloudinary en config.js para poder subir fotos, videos y audios.");
     return;
   }
@@ -881,8 +919,10 @@ form.addEventListener("submit", async (evento) => {
       portada: cancion.portada
     };
 
-    // El link del sobre (el mensaje va escondido dentro)
-    const enlaceSobre = urlBase + "#" + codificar(datos);
+    // Guardamos la carta en la nube y el link solo lleva su código
+    btnGenerar.textContent = "Guardando tu carta…";
+    const codigo = await guardarCarta(datos);
+    const enlaceSobre = urlBase + "?s=" + codigo;
     const quien = datos.de ? datos.de + " te" : "Alguien te";
     const texto = quien + " mandó un sobre 💌 Ábrelo aquí:";
 
@@ -894,7 +934,7 @@ form.addEventListener("submit", async (evento) => {
     resultado.classList.remove("oculto");
     resultado.scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (error) {
-    mostrarError("Algo falló al subir tus archivos. Revisa tu conexión y tus datos de Cloudinary.");
+    mostrarError("Algo falló al guardar tu sobre. Revisa tu conexión e inténtalo otra vez.");
   } finally {
     btnGenerar.disabled = false;
     btnGenerar.textContent = "Generar sobre";
@@ -983,3 +1023,22 @@ document.addEventListener("click", (evento) => {
 
 // Si pegas otro enlace en la misma pestaña, recarga para mostrar ese sobre
 window.addEventListener("hashchange", () => location.reload());
+
+// =========================================================
+//  Al abrir la página: cargar la carta antes de dejar abrir el sobre
+// =========================================================
+async function iniciarSobre() {
+  const instruccion = document.querySelector(".instruccion");
+  const textoInstruccion = instruccion.textContent;
+  sello.disabled = true;
+  instruccion.textContent = "Cargando tu carta…";
+
+  datosRecibidos = await obtenerMensaje();
+  llenarSobre(datosRecibidos);
+  prepararCancion(datosRecibidos);
+
+  sello.disabled = false;
+  instruccion.textContent = textoInstruccion;
+}
+
+iniciarSobre();
