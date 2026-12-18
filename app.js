@@ -659,6 +659,20 @@ const esLinkDeSpotify = (texto) => /open\.spotify\.com\/(?:intl-[a-z-]+\/)?track
 // Portada más grande que la que manda Apple (100 px → 300 px)
 const portadaGrande = (url) => url.replace(/\/\d+x\d+bb\./, "/300x300bb.");
 
+// Primero preguntamos a nuestro servidor de Vercel (funciona en cualquier celular);
+// si no existe (por ejemplo, en Live Server), vamos directo al servicio.
+async function pedirAlServidor(parametros, urlDirecta) {
+  try {
+    const respuesta = await fetch("/api/buscar?" + parametros);
+    if (respuesta.ok) return await respuesta.json();
+  } catch (error) {
+    // seguimos con el plan B
+  }
+  const respuesta = await fetch(urlDirecta);
+  if (!respuesta.ok) throw new Error("Sin respuesta");
+  return await respuesta.json();
+}
+
 // El buscador entiende un nombre o un link de Spotify
 async function buscarMusica() {
   const texto = buscarCancion.value.trim();
@@ -668,9 +682,10 @@ async function buscarMusica() {
   if (esLinkDeSpotify(texto)) {
     mostrarAvisoResultados("Leyendo la canción de Spotify…");
     try {
-      const respuesta = await fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(texto));
-      if (!respuesta.ok) throw new Error();
-      const datos = await respuesta.json();
+      const datos = await pedirAlServidor(
+        "spotify=" + encodeURIComponent(texto),
+        "https://open.spotify.com/oembed?url=" + encodeURIComponent(texto)
+      );
       buscarCancion.value = datos.title;
       await buscarEnApple(datos.title, "Encontré «" + datos.title + "» de Spotify. Elige la tuya:");
     } catch (error) {
@@ -686,11 +701,11 @@ async function buscarEnApple(busqueda, encabezado) {
   mostrarAvisoResultados("Buscando…");
 
   try {
-    const url = "https://itunes.apple.com/search?media=music&entity=song&limit=8&country=mx" +
-      "&term=" + encodeURIComponent(busqueda);
-    const respuesta = await fetch(url);
-    if (!respuesta.ok) throw new Error();
-    const datos = await respuesta.json();
+    const datos = await pedirAlServidor(
+      "q=" + encodeURIComponent(busqueda),
+      "https://itunes.apple.com/search?media=music&entity=song&limit=8&country=mx" +
+        "&term=" + encodeURIComponent(busqueda)
+    );
 
     // Solo canciones que tengan fragmento para escuchar
     const canciones = (datos.results || []).filter((c) => c.previewUrl);
